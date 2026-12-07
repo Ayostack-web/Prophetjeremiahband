@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import Image from "next/image";
 
 export const photos = {
   about: "/images/1784175169661.jpg",
@@ -14,11 +15,14 @@ export const photos = {
 
 export function Photo({ src, className = "", label }: { src: string; className?: string; label?: string }) {
   return (
-    <div
+    <Image
+      src={src}
+      alt={label ?? "Prophet Jeremiah Band photo placeholder"}
+      fill
       className={`photo ${className}`}
-      role="img"
-      aria-label={label ?? "Prophet Jeremiah Band photo placeholder"}
-      style={{ backgroundImage: `url("${src}")` }}
+      sizes="(max-width: 768px) 100vw, 50vw"
+      priority={false}
+      style={{ display: "block" }}
     />
   );
 }

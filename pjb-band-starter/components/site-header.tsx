@@ -11,6 +11,7 @@ const navItems = [
   ["Events", "#events"],
   ["Archive", "#archive"],
   ["Gallery", "#gallery"],
+  ["Admin", "/admin"],
 ];
 
 export function SiteHeader() {

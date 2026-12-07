@@ -125,6 +125,25 @@ create table if not exists public.newsletter_issues (
   created_at timestamptz not null default now()
 );
 
+create table if not exists public.members (
+  id uuid primary key default gen_random_uuid(),
+  full_name text not null,
+  role text not null default 'Member',
+  biography text not null default '',
+  photo_url text,
+  is_public boolean not null default true,
+  sort_order integer not null default 0,
+  created_at timestamptz not null default now(),
+  updated_at timestamptz not null default now()
+);
+
+-- Key/value settings editable from the admin dashboard (e.g. the Google Drive archive link).
+create table if not exists public.site_settings (
+  key text primary key,
+  value text not null default '',
+  updated_at timestamptz not null default now()
+);
+
 create table if not exists public.contact_messages (
   id uuid primary key default gen_random_uuid(),
   sender_name text not null,
@@ -132,6 +151,12 @@ create table if not exists public.contact_messages (
   subject text not null default '',
   message text not null,
   status text not null default 'new' check (status in ('new', 'read', 'resolved')),
+  created_at timestamptz not null default now()
+);
+
+create table if not exists public.newsletter_subscribers (
+  id uuid primary key default gen_random_uuid(),
+  email text not null unique,
   created_at timestamptz not null default now()
 );
 
@@ -146,6 +171,9 @@ alter table public.leadership_terms enable row level security;
 alter table public.archive_items enable row level security;
 alter table public.library_resources enable row level security;
 alter table public.newsletter_issues enable row level security;
+alter table public.members enable row level security;
+alter table public.site_settings enable row level security;
+alter table public.newsletter_subscribers enable row level security;
 alter table public.contact_messages enable row level security;
 
 create policy "Users can read their own profile" on public.profiles
@@ -198,6 +226,21 @@ for select to anon, authenticated using (status = 'published' or public.is_admin
 create policy "Admins manage newsletters" on public.newsletter_issues
 for all to authenticated using (public.is_admin()) with check (public.is_admin());
 
+create policy "Public reads public members" on public.members
+for select to anon, authenticated using (is_public = true or public.is_admin());
+create policy "Admins manage members" on public.members
+for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create policy "Public reads site settings" on public.site_settings
+for select to anon, authenticated using (true);
+create policy "Admins manage site settings" on public.site_settings
+for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
+create policy "Anyone can subscribe to newsletter" on public.newsletter_subscribers
+for insert to anon, authenticated with check (true);
+create policy "Admins manage newsletter subscribers" on public.newsletter_subscribers
+for all to authenticated using (public.is_admin()) with check (public.is_admin());
+
 create policy "Anyone can submit contact messages" on public.contact_messages
 for insert to anon, authenticated with check (true);
 create policy "Admins read and manage contact messages" on public.contact_messages
@@ -225,3 +268,27 @@ with check (bucket_id = 'pjb-private-archive' and public.is_admin());
 insert into public.leadership_positions (title, sort_order)
 values ('Captain', 1), ('Vice-Captain', 2), ('Secretary', 3), ('Patron', 4), ('Matron', 5)
 on conflict (title) do nothing;
+
+-- Seed the admin-editable Google Drive archive link. Paste the real Drive URL from the admin dashboard.
+insert into public.site_settings (key, value)
+values ('archive_drive_url', '')
+on conflict (key) do nothing;
+
+-- Keep updated_at fresh on the tables that expose it.
+create or replace function public.touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+  new.updated_at = now();
+  return new;
+end;
+$$;
+
+drop trigger if exists set_updated_at on public.members;
+create trigger set_updated_at before update on public.members
+for each row execute function public.touch_updated_at();
+
+drop trigger if exists set_updated_at on public.site_settings;
+create trigger set_updated_at before update on public.site_settings
+for each row execute function public.touch_updated_at();
