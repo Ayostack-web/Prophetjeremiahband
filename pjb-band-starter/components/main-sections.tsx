@@ -107,6 +107,8 @@ function UpdatesSection({ announcements }: { announcements: Announcement[] }) {
   const featured = announcements[0];
   const rest = announcements.slice(1, 4);
 
+  if (!hasUpdates) return null;
+
   return (
     <section className="updates-section section-soft">
       <div className="page-container">
@@ -116,39 +118,24 @@ function UpdatesSection({ announcements }: { announcements: Announcement[] }) {
         </div>
         <div className="updates-grid">
           <MotionReveal className="update-feature-wrap">
-            {hasUpdates ? (
-              <article className="update-feature premium-border">
-                <div className="update-feature-image" style={{ backgroundImage: `url("${photos.eventOne}")` }}><span className="image-tag">FEATURED UPDATE</span></div>
-                <div className="update-feature-copy">
-                  <span className="meta-line">BAND ANNOUNCEMENT <i /> {announcementDate(featured.published_at).day} {announcementDate(featured.published_at).month}</span>
-                  <h3>{featured.title}</h3>
-                  <p>{featured.excerpt || featured.body.slice(0, 160)}</p>
-                  <a href="#contact" className="text-link">Stay informed <ArrowUpRight size={16} /></a>
-                </div>
-              </article>
-            ) : (
-              <article className="update-feature premium-border">
-                <div className="update-feature-image" style={{ backgroundImage: `url("${photos.eventOne}")` }}><span className="image-tag">FEATURED UPDATE</span></div>
-                <div className="update-feature-copy"><span className="meta-line">BAND ANNOUNCEMENT <i /> 21 NOVEMBER 2026</span><h3>Stay close to the moments that bring us together.</h3><p>Important announcements and updates from the Band will be shared here. Check back for the latest information.</p><a href="#contact" className="text-link">Stay informed <ArrowUpRight size={16} /></a></div>
-              </article>
-            )}
+            <article className="update-feature premium-border">
+              <div className="update-feature-image" style={{ backgroundImage: `url("${featured.image_url ?? photos.eventOne}")` }}><span className="image-tag">FEATURED UPDATE</span></div>
+              <div className="update-feature-copy">
+                <span className="meta-line">BAND ANNOUNCEMENT <i /> {announcementDate(featured.published_at).day} {announcementDate(featured.published_at).month}</span>
+                <h3>{featured.title}</h3>
+                <p>{featured.excerpt || featured.body.slice(0, 160)}</p>
+                <a href="#contact" className="text-link">Stay informed <ArrowUpRight size={16} /></a>
+              </div>
+            </article>
           </MotionReveal>
           <MotionReveal className="update-list" delay={0.08}>
-            {hasUpdates && rest.length > 0 ? rest.map((a) => (
+            {rest.length > 0 ? rest.map((a) => (
               <article className="update-list-item" key={a.id}>
                 <span className="update-date"><strong>{announcementDate(a.published_at).day}</strong><small>{announcementDate(a.published_at).month}</small></span>
                 <div><span className="meta-line">UPDATE</span><h3>{a.title}</h3><p>{a.excerpt || a.body.slice(0, 120)}</p></div>
                 <ArrowUpRight size={17} />
               </article>
-            )) : hasUpdates ? (
-              <article className="update-list-item"><span className="update-date"><strong>01</strong><small>NOTE</small></span><div><span className="meta-line">COMMUNITY</span><h3>A home for our shared memories</h3><p>Our digital archive will keep important records and milestones in one place.</p></div><ArrowUpRight size={17} /></article>
-            ) : (
-              <>
-                <article className="update-list-item"><span className="update-date"><strong>01</strong><small>NOTE</small></span><div><span className="meta-line">COMMUNITY</span><h3>A home for our shared memories</h3><p>Our digital archive will keep important records and milestones in one place.</p></div><ArrowUpRight size={17} /></article>
-                <article className="update-list-item"><span className="update-date"><strong>02</strong><small>NOTE</small></span><div><span className="meta-line">MEDIA</span><h3>Stories told through sound and image</h3><p>Explore recordings, photographs and videos from the Band&apos;s journey.</p></div><ArrowUpRight size={17} /></article>
-                <article className="update-list-item"><span className="update-date"><strong>03</strong><small>NOTE</small></span><div><span className="meta-line">HERITAGE</span><h3>Honouring those who came before</h3><p>Past leadership and memorable seasons will have a lasting place here.</p></div><ArrowUpRight size={17} /></article>
-              </>
-            )}
+            )) : null}
           </MotionReveal>
         </div>
       </div>
@@ -222,15 +209,6 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
 
   return (
     <>
-      <section className="intro-strip">
-        <div className="page-container intro-grid">
-          <div><span className="intro-number">01</span><span>Our story</span></div>
-          <div><span className="intro-number">02</span><span>Our people</span></div>
-          <div><span className="intro-number">03</span><span>Our moments</span></div>
-          <div><span className="intro-number">04</span><span>Our future</span></div>
-        </div>
-      </section>
-
       <section className="section about-section page-container" id="about">
         <div className="about-visual">
           <Photo src={photos.about} className="about-photo" label="Temporary music performance image; replace with a Prophet Jeremiah Band photograph" />
@@ -242,10 +220,21 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
           <h2>More than music.<br /><em>A shared purpose.</em></h2>
           <p className="lead-copy">Prophet Jeremiah Band is a community with a story worth preserving and a future worth building.</p>
           <p className="body-copy">This space is where our identity, values, people and milestones come together. As we grow, we remain connected to the people and moments that have shaped our journey.</p>
-          <a className="text-link" href="#archive">Explore our history <ArrowUpRight size={17} /></a>
+          <a className="text-link" href={archiveHref} target={content.archiveDriveUrl ? "_blank" : undefined} rel={content.archiveDriveUrl ? "noopener noreferrer" : undefined}>Explore our archive <ArrowUpRight size={17} /></a>
           <div className="about-quote"><Quote size={22} /><p>“Oracle of God”</p><span>THE BAND&apos;S IDENTITY</span></div>
         </div>
       </section>
+
+      <section className="intro-strip">
+        <div className="page-container intro-grid">
+          <div><span className="intro-number">01</span><span>Our story</span></div>
+          <div><span className="intro-number">02</span><span>Our people</span></div>
+          <div><span className="intro-number">03</span><span>Our moments</span></div>
+          <div><span className="intro-number">04</span><span>Our future</span></div>
+        </div>
+      </section>
+
+      <UpdatesSection announcements={content.announcements} />
 
       <section className="section events-section page-container" id="events">
         <div className="section-heading-row">
@@ -321,21 +310,6 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
             ))}
           </div>
         )}
-      </section>
-
-      <section className="section archive-section page-container" id="archive">
-        <div className="archive-copy">
-          <SectionLabel>OUR DIGITAL HERITAGE</SectionLabel>
-          <h2>Every chapter<br />deserves <em>to be kept.</em></h2>
-          <p>From reports and anniversary records to photographs from years gone by, the archive preserves the stories that make the Band what it is.</p>
-          <a className="button button-primary" href={archiveHref} target={content.archiveDriveUrl ? "_blank" : undefined} rel={content.archiveDriveUrl ? "noopener noreferrer" : undefined}>Explore the archive <ArrowUpRight size={16} /></a>
-          <div className="archive-stats"><div><strong>01</strong><span>Reports & records</span></div><div><strong>02</strong><span>Anniversary history</span></div><div><strong>03</strong><span>Past leadership</span></div></div>
-        </div>
-        <div className="archive-visual">
-          <Photo src={photos.galleryFour} className="archive-photo archive-photo-back" label="Temporary archival event photograph" />
-          <Photo src={photos.galleryTwo} className="archive-photo archive-photo-front" label="Temporary archival community photograph" />
-          <div className="archive-stamp"><span>THE</span><strong>PJB</strong><span>ARCHIVE</span><i>✳</i></div>
-        </div>
       </section>
 
       <section className="library-section" id="library">

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { ArrowUpRight, Menu, X } from "lucide-react";
+import type { Announcement } from "@/lib/types";
 
 const navItems = [
   ["About", "#about"],
@@ -14,15 +15,16 @@ const navItems = [
   ["Admin", "/admin"],
 ];
 
-export function SiteHeader() {
+export function SiteHeader({ announcements = [] }: { announcements?: Announcement[] }) {
   const [menuOpen, setMenuOpen] = useState(false);
+  const latest = announcements[0];
 
   return (
     <>
       <div className="announcement-bar">
         <span className="announcement-dot" />
-        <span>WELCOME TO THE DIGITAL HOME OF PROPHET JEREMIAH BAND</span>
-        <a href="#events">Explore upcoming activities <ArrowUpRight size={13} /></a>
+        <span>{latest ? `BAND ANNOUNCEMENT — ${latest.title}` : "WELCOME TO THE DIGITAL HOME OF PROPHET JEREMIAH BAND"}</span>
+        <a href="#contact">{latest ? "Read update" : "Explore upcoming activities"} <ArrowUpRight size={13} /></a>
       </div>
       <header className="site-header">
         <a href="#top" className="brand-lockup" aria-label="Prophet Jeremiah Band home">

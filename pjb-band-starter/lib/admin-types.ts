@@ -38,6 +38,7 @@ export type AdminAnnouncement = {
   id: string;
   title: string;
   excerpt: string;
+  image_url: string | null;
   status: string;
   updated: string;
 };

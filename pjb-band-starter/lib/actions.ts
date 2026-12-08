@@ -33,6 +33,26 @@ function fail(error: string): ActionState {
   return { error };
 }
 
+/* ----------------------------- Image upload ----------------------------- */
+
+async function uploadToGallery(file: File, folder: string): Promise<string> {
+  const supabase = await createClient();
+  const safeName = file.name.replace(/\s+/g, "_").replace(/[^a-zA-Z0-9._-]/g, "_");
+  const fullPath = `${folder}/${Date.now()}-${safeName}`;
+  const { error } = await supabase.storage.from("pjb-gallery").upload(fullPath, file, {
+    cacheControl: "3600",
+    upsert: false,
+  });
+  if (error) throw new Error(error.message);
+  const { data } = supabase.storage.from("pjb-gallery").getPublicUrl(fullPath);
+  return data.publicUrl;
+}
+
+function fileField(formData: FormData, key: string): File | null {
+  const value = formData.get(key);
+  return value instanceof File ? value : null;
+}
+
 /* ----------------------------- Authentication ----------------------------- */
 
 export async function signIn(_state: ActionState, formData: FormData): Promise<ActionState> {
@@ -66,13 +86,22 @@ export async function saveEvent(_state: ActionState, formData: FormData): Promis
   if (!title || !startsAt) return fail("Title and start date are required.");
 
   const supabase = await createClient();
+  const coverImageFile = fileField(formData, "cover_image_url");
+  let coverImageUrl: string | null = null;
+  if (coverImageFile) {
+    coverImageUrl = await uploadToGallery(coverImageFile, "events");
+  } else if (id) {
+    const { data: existing } = await supabase.from("events").select("cover_image_url").eq("id", id).single();
+    coverImageUrl = (existing as { cover_image_url: string | null } | null)?.cover_image_url ?? null;
+  }
+
   const payload = {
     title,
     description: str(formData, "description"),
     location: str(formData, "location"),
     starts_at: startsAt,
     ends_at: str(formData, "ends_at") || null,
-    cover_image_url: str(formData, "cover_image_url") || null,
+    cover_image_url: coverImageUrl,
     status: str(formData, "status") || "draft",
   };
 
@@ -134,10 +163,11 @@ export async function deleteAlbum(formData: FormData): Promise<void> {
 export async function saveGalleryItem(_state: ActionState, formData: FormData): Promise<ActionState> {
   await requireAdmin();
   const albumId = str(formData, "album_id");
-  const imageUrl = str(formData, "image_url");
-  if (!albumId || !imageUrl) return fail("Album and image URL are required.");
+  const imageFile = fileField(formData, "image_url");
+  if (!albumId || !imageFile) return fail("Album and image are required.");
 
   const supabase = await createClient();
+  const imageUrl = await uploadToGallery(imageFile, "gallery");
   const { error } = await supabase.from("gallery_items").insert({
     album_id: albumId,
     image_url: imageUrl,
@@ -198,12 +228,21 @@ export async function saveTerm(_state: ActionState, formData: FormData): Promise
   if (!personName || !positionId) return fail("Name and position are required.");
 
   const supabase = await createClient();
+  const photoFile = fileField(formData, "photo_url");
+  let photoUrl: string | null = null;
+  if (photoFile) {
+    photoUrl = await uploadToGallery(photoFile, "leadership");
+  } else if (id) {
+    const { data: existing } = await supabase.from("leadership_terms").select("photo_url").eq("id", id).single();
+    photoUrl = (existing as { photo_url: string | null } | null)?.photo_url ?? null;
+  }
+
   const payload = {
     person_name: personName,
     position_id: positionId,
     biography: str(formData, "biography"),
     quote: str(formData, "quote"),
-    photo_url: str(formData, "photo_url") || null,
+    photo_url: photoUrl,
     start_year: num(formData, "start_year"),
     end_year: num(formData, "end_year"),
     is_current: bool(formData, "is_current"),
@@ -237,11 +276,20 @@ export async function saveMember(_state: ActionState, formData: FormData): Promi
   if (!fullName) return fail("Member name is required.");
 
   const supabase = await createClient();
+  const photoFile = fileField(formData, "photo_url");
+  let photoUrl: string | null = null;
+  if (photoFile) {
+    photoUrl = await uploadToGallery(photoFile, "members");
+  } else if (id) {
+    const { data: existing } = await supabase.from("members").select("photo_url").eq("id", id).single();
+    photoUrl = (existing as { photo_url: string | null } | null)?.photo_url ?? null;
+  }
+
   const payload = {
     full_name: fullName,
     role: str(formData, "role") || "Member",
     biography: str(formData, "biography"),
-    photo_url: str(formData, "photo_url") || null,
+    photo_url: photoUrl,
     is_public: bool(formData, "is_public"),
     sort_order: num(formData, "sort_order") ?? 0,
   };
@@ -291,10 +339,20 @@ export async function saveAnnouncement(_state: ActionState, formData: FormData):
 
   const supabase = await createClient();
   const status = str(formData, "status") || "draft";
+  const imageFile = fileField(formData, "image_url");
+  let imageUrl: string | null = null;
+  if (imageFile) {
+    imageUrl = await uploadToGallery(imageFile, "announcements");
+  } else if (id) {
+    const { data: existing } = await supabase.from("announcements").select("image_url").eq("id", id).single();
+    imageUrl = (existing as { image_url: string | null } | null)?.image_url ?? null;
+  }
+
   const payload = {
     title,
     excerpt: str(formData, "excerpt"),
     body: str(formData, "body"),
+    image_url: imageUrl,
     status,
     published_at: status === "published" ? new Date().toISOString() : null,
   };

@@ -52,6 +52,7 @@ export type Announcement = {
   title: string;
   excerpt: string;
   body: string;
+  image_url: string | null;
   published_at: string | null;
 };
 

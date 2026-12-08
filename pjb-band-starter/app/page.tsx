@@ -10,7 +10,7 @@ export default async function HomePage({ searchParams }: { searchParams: { page?
 
   return (
     <main>
-      <SiteHeader />
+      <SiteHeader announcements={content.announcements} />
       <Hero />
       <MainSections content={content} galleryPage={page} galleryPagination={content.galleryPagination} />
       <SiteFooter />

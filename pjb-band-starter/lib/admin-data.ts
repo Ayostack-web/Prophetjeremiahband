@@ -31,6 +31,7 @@ export async function getAdminData(): Promise<AdminData> {
       id: a.id as string,
       title: a.title as string,
       excerpt: (a.excerpt as string) ?? "",
+      image_url: (a.image_url as string) ?? null,
       status: a.status as string,
       updated: new Date(a.updated_at as string).toLocaleDateString("en-GB", { day: "2-digit", month: "short", year: "numeric" }),
     })),

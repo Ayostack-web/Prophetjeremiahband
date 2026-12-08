@@ -30,6 +30,7 @@ create table if not exists public.announcements (
   title text not null,
   excerpt text not null default '',
   body text not null default '',
+  image_url text,
   status text not null default 'draft' check (status in ('draft', 'published', 'archived')),
   published_at timestamptz,
   created_by uuid references public.profiles(id) on delete set null,

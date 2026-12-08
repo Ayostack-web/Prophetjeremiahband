@@ -32,7 +32,7 @@ const navigation: { label: Section; icon: LucideIcon; group: string }[] = [
   { label: "Settings", icon: Settings, group: "SYSTEM" },
 ];
 
-type FieldType = "text" | "textarea" | "number" | "date" | "datetime-local" | "url" | "select" | "checkbox";
+type FieldType = "text" | "textarea" | "number" | "date" | "datetime-local" | "url" | "select" | "checkbox" | "file";
 type FieldConfig = {
   name: string;
   label: string;
@@ -41,6 +41,7 @@ type FieldConfig = {
   defaultValue?: string;
   full?: boolean;
   placeholder?: string;
+  accept?: string;
 };
 
 function toLocalInput(iso: string | null): string {
@@ -52,8 +53,9 @@ function toLocalInput(iso: string | null): string {
 }
 
 function Field({ config }: { config: FieldConfig }) {
-  const { name, label, type = "text", options, defaultValue, full, placeholder } = config;
+  const { name, label, type = "text", options, defaultValue, full, placeholder, accept } = config;
   const common = { name, defaultValue, placeholder };
+  const [preview, setPreview] = useState<string | null>(defaultValue ?? null);
   if (type === "checkbox") {
     return (
       <label className={full ? "full-field" : undefined}>
@@ -77,6 +79,30 @@ function Field({ config }: { config: FieldConfig }) {
       <label className={full ? "full-field" : undefined}>
         {label}
         <textarea name={name} defaultValue={defaultValue} placeholder={placeholder} />
+      </label>
+    );
+  }
+  if (type === "file") {
+    return (
+      <label className={full ? "full-field" : undefined}>
+        {label}
+        <input
+          type="file"
+          name={name}
+          accept={accept ?? "image/*"}
+          onChange={(e) => {
+            const f = e.target.files?.[0] ?? null;
+            if (f) setPreview(URL.createObjectURL(f));
+          }}
+        />
+        {preview && (
+          <img
+            src={preview}
+            alt={label}
+            className="admin-image-preview"
+            style={{ maxWidth: "140px", maxHeight: "140px", marginTop: "8px", borderRadius: "6px", objectFit: "cover", display: "block" }}
+          />
+        )}
       </label>
     );
   }
@@ -153,7 +179,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
     { name: "status", label: "Status", type: "select", options: statusOptions, defaultValue: "draft" },
     { name: "starts_at", label: "Starts at", type: "datetime-local" },
     { name: "ends_at", label: "Ends at", type: "datetime-local" },
-    { name: "cover_image_url", label: "Cover image URL", type: "url", full: true, placeholder: "https://…" },
+    { name: "cover_image_url", label: "Cover image", type: "file", full: true, accept: "image/*" },
   ];
 
   const memberFields: FieldConfig[] = [
@@ -161,7 +187,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
     { name: "role", label: "Role / title" },
     { name: "sort_order", label: "Sort order", type: "number", defaultValue: "0" },
     { name: "biography", label: "Biography", type: "textarea", full: true },
-    { name: "photo_url", label: "Photo URL", type: "url", full: true, placeholder: "https://…" },
+    { name: "photo_url", label: "Photo", type: "file", full: true, accept: "image/*" },
     { name: "is_public", label: "Show on public site", type: "checkbox", defaultValue: "true", full: true },
   ];
 
@@ -174,7 +200,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
     { name: "end_year", label: "End year", type: "number" },
     { name: "biography", label: "Biography", type: "textarea", full: true },
     { name: "quote", label: "Quote", full: true },
-    { name: "photo_url", label: "Photo URL", type: "url", full: true, placeholder: "https://…" },
+    { name: "photo_url", label: "Photo", type: "file", full: true, accept: "image/*" },
   ];
 
   const albumFields: FieldConfig[] = [
@@ -188,7 +214,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
   const galleryItemFields: FieldConfig[] = [
     { name: "album_id", label: "Album", type: "select", options: data.albums.map((a) => ({ value: a.id, label: a.title })) },
     { name: "sort_order", label: "Sort order", type: "number", defaultValue: "0" },
-    { name: "image_url", label: "Image URL", type: "url", full: true, placeholder: "https://…" },
+    { name: "image_url", label: "Image", type: "file", full: true, accept: "image/*" },
     { name: "alt_text", label: "Alt text", full: true },
     { name: "caption", label: "Caption", full: true },
   ];
@@ -197,6 +223,7 @@ export function AdminDashboard({ data }: { data: AdminData }) {
     { name: "title", label: "Announcement title", full: true },
     { name: "excerpt", label: "Excerpt", full: true },
     { name: "body", label: "Body", type: "textarea", full: true },
+    { name: "image_url", label: "Image", type: "file", full: true, accept: "image/*" },
     { name: "status", label: "Status", type: "select", options: statusOptions, defaultValue: "draft" },
   ];
 
@@ -345,14 +372,11 @@ export function AdminDashboard({ data }: { data: AdminData }) {
                   ))}
                   {data.galleryItems.length === 0 && <tr><td colSpan={4}>No gallery items yet.</td></tr>}
                 </tbody></table>
-                {data.albums.length > 0 ? (
-                  <div className="admin-inline-form">
-                    <h3>Add gallery item</h3>
-                    <EntityForm key="new-gallery-item" action={saveGalleryItem} fields={galleryItemFields} submitLabel="Add item" />
-                  </div>
-                ) : (
-                  <p className="admin-feedback">Create an album first, then add images to it.</p>
-                )}
+                <div className="admin-inline-form">
+                  <h3>Add gallery item</h3>
+                  {data.albums.length === 0 && <p className="admin-feedback">No albums yet — create one in the Albums section above, then select it here.</p>}
+                  <EntityForm key="new-gallery-item" action={saveGalleryItem} fields={galleryItemFields} submitLabel="Add item" />
+                </div>
               </section>
             </div>
           )}
@@ -492,9 +516,9 @@ export function AdminDashboard({ data }: { data: AdminData }) {
           {active === "Settings" && (
             <section className="admin-panel">
               <div className="admin-panel-header"><h2>Site settings</h2><span>Configuration</span></div>
-              <p className="admin-archive-note">Set the Google Drive folder link visitors reach when they click “Explore the archive”. Leave blank to hide the link.</p>
+              <p className="admin-archive-note">Set the archive link visitors reach when they click “Explore our history”. Leave blank to hide the link.</p>
               <EntityForm key="settings" action={saveSettings} resetOnSuccess={false} submitLabel="Save archive link"
-                fields={[{ name: "archive_drive_url", label: "Google Drive archive URL", type: "url", full: true, placeholder: "https://drive.google.com/drive/folders/…", defaultValue: data.archiveDriveUrl }]} />
+                fields={[{ name: "archive_drive_url", label: "Archive link", type: "url", full: true, placeholder: "https://…", defaultValue: data.archiveDriveUrl }]} />
               {data.archiveDriveUrl && <p className="admin-feedback">Current link: <a href={data.archiveDriveUrl} target="_blank" rel="noopener noreferrer">{data.archiveDriveUrl}</a></p>}
             </section>
           )}

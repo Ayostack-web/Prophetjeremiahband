@@ -91,6 +91,7 @@ export async function getSiteContent({ page = 1, limit = 24 }: { page?: number; 
       title: a.title as string,
       excerpt: (a.excerpt as string) ?? "",
       body: (a.body as string) ?? "",
+      image_url: (a.image_url as string) ?? null,
       published_at: (a.published_at as string) ?? null,
     }));
 
