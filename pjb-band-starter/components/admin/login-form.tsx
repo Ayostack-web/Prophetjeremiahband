@@ -11,11 +11,11 @@ export function LoginForm() {
     <form action={action} className="admin-login-form">
       <label>
         Email
-        <input type="email" name="email" autoComplete="email" placeholder="admin@example.com" required />
+        <input type="email" name="email" autoComplete="email" autoCapitalize="none" spellCheck="false" placeholder="admin@example.com" required />
       </label>
       <label>
         Password
-        <input type="password" name="password" autoComplete="current-password" placeholder="••••••••" required />
+        <input type="password" name="password" autoComplete="current-password" autoCapitalize="none" spellCheck="false" placeholder="••••••••" required />
       </label>
       {state.error && <p className="admin-login-error">{state.error}</p>}
       <button type="submit" className="admin-primary-button" disabled={pending}>

@@ -56,8 +56,8 @@ function fileField(formData: FormData, key: string): File | null {
 /* ----------------------------- Authentication ----------------------------- */
 
 export async function signIn(_state: ActionState, formData: FormData): Promise<ActionState> {
-  const email = str(formData, "email");
-  const password = String(formData.get("password") ?? "");
+  const email = str(formData, "email").toLowerCase();
+  const password = String(formData.get("password") ?? "").trim();
 
   if (!email || !password) return fail("Enter your email and password.");
 
