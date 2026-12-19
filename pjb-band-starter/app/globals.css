@@ -256,6 +256,32 @@ button { cursor: pointer; }
 .archive-copy > p { color: var(--muted); font-size: 12px; line-height: 1.9; max-width: 420px; margin: 20px 0 24px; }
 .button-primary { background: linear-gradient(135deg, #1a29d6, var(--brand-blue)); color: white; box-shadow: 0 12px 26px -12px rgba(17,31,198,.62), inset 0 1px 0 rgba(255,255,255,.16); }
 .button-primary:hover { background: linear-gradient(135deg, var(--brand-blue), var(--brand-blue-deep)); box-shadow: 0 16px 32px -12px rgba(17,31,198,.72); }
+.archive-button-wrap { margin-top: 30px; }
+.archive-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 54px;
+  padding: 0 26px;
+  border-radius: 14px;
+  font-size: 14px;
+  font-weight: 800;
+  letter-spacing: .02em;
+  color: #fff;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, #1a29d6, var(--brand-blue));
+  box-shadow: 0 18px 36px -14px rgba(17, 31, 198, 0.9), inset 0 1px 0 rgba(255,255,255,.18);
+  transition: transform .24s var(--ease-premium), box-shadow .24s var(--ease-premium), background .24s, border-color .24s;
+}
+.archive-button:hover {
+  transform: translateY(-3px);
+  background: linear-gradient(135deg, var(--brand-blue), var(--brand-blue-deep));
+  box-shadow: 0 24px 42px -14px rgba(17, 31, 198, 1), inset 0 1px 0 rgba(255,255,255,.22);
+}
+.archive-button svg { color: #ffffff; transition: transform .24s var(--ease-premium); }
+.archive-button:hover svg { transform: translate(4px, -4px); }
+.button-primary:hover { background: linear-gradient(135deg, var(--brand-blue), var(--brand-blue-deep)); box-shadow: 0 16px 32px -12px rgba(17,31,198,.72); }
 .archive-stats { display: flex; gap: 30px; border-top: 1px solid var(--line); margin-top: 42px; padding-top: 20px; }
 .archive-stats > div { display: flex; flex-direction: column; gap: 5px; }
 .archive-stats strong { font-family: var(--font-display); color: var(--brand-blue); font-size: 25px; font-weight: 400; }
@@ -1132,5 +1158,147 @@ textarea:focus-visible {
 @media (prefers-reduced-motion: reduce) {
   .border-animated::before { animation: none; }
   .carousel-arrow { transition: none; }
+}
+
+/* ============================== PWA install prompt ============================== */
+.install-prompt {
+  position: fixed;
+  left: 50%;
+  bottom: calc(24px + env(safe-area-inset-bottom));
+  z-index: 100;
+  width: min(390px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  padding: 22px 20px 18px;
+  border: 1px solid rgba(17, 31, 198, 0.16);
+  border-radius: 18px;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: var(--card-shadow), 0 0 0 1px rgba(9, 15, 114, 0.04);
+  backdrop-filter: blur(18px) saturate(140%);
+  animation: install-prompt-in 0.45s var(--ease-premium) both;
+}
+@keyframes install-prompt-in {
+  from { opacity: 0; transform: translate(-50%, 16px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+.install-prompt__close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 30px;
+  height: 30px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: #7b859c;
+  transition: background .2s, color .2s;
+}
+.install-prompt__close:hover { background: var(--surface); color: var(--brand-blue-deep); }
+.install-prompt__top { display: flex; gap: 12px; padding-right: 26px; }
+.install-prompt__icon {
+  flex: 0 0 auto;
+  width: 48px;
+  height: 48px;
+  padding: 6px;
+  border-radius: 12px;
+  background: var(--surface);
+  object-fit: contain;
+}
+.install-prompt__eyebrow {
+  margin: 0 0 3px;
+  color: var(--brand-blue);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .18em;
+}
+.install-prompt__title {
+  margin: 0;
+  color: var(--ink);
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 1.15;
+  letter-spacing: -.025em;
+}
+.install-prompt__text {
+  margin: 6px 0 0;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.install-prompt__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 16px;
+}
+.install-prompt__primary,
+.install-prompt__secondary {
+  min-height: 42px;
+  padding: 0 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-radius: var(--radius-control);
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform .2s var(--ease-premium), box-shadow .2s var(--ease-premium), background .2s, border-color .2s;
+}
+.install-prompt__primary {
+  color: #fff;
+  border: 1px solid transparent;
+  background: linear-gradient(135deg, #1a29d6, var(--brand-blue));
+  box-shadow: 0 12px 24px -14px rgba(17, 31, 198, 0.95), inset 0 1px 0 rgba(255,255,255,.18);
+}
+.install-prompt__primary:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 16px 28px -14px rgba(17, 31, 198, 1), inset 0 1px 0 rgba(255,255,255,.22);
+}
+.install-prompt__secondary {
+  color: #4b5673;
+  border: 1px solid var(--line);
+  background: var(--surface);
+}
+.install-prompt__secondary:hover { border-color: #b9c6e2; background: #e8efff; }
+.install-prompt__instructions {
+  margin-top: 16px;
+  padding: 14px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface);
+  color: #3f4a66;
+  font-size: 12.5px;
+  line-height: 1.6;
+}
+.install-prompt__instructions > p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+  color: var(--brand-blue-deep);
+  font-weight: 700;
+}
+.install-prompt__instructions ol {
+  display: grid;
+  gap: 6px;
+  margin: 0;
+  padding-left: 18px;
+}
+.install-prompt__instructions strong { color: var(--ink); }
+
+@media (max-width: 480px) {
+  .install-prompt {
+    bottom: calc(12px + env(safe-area-inset-bottom));
+    width: calc(100vw - 20px);
+    padding: 20px 16px 16px;
+  }
+  .install-prompt__title { font-size: 20px; }
+  .install-prompt__actions { margin-top: 14px; }
+  .install-prompt__primary, .install-prompt__secondary { flex: 1; padding: 0 12px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .install-prompt { animation: none; }
+  .install-prompt__primary:hover, .install-prompt__secondary:hover { transform: none; }
 }
 

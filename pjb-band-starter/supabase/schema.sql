@@ -267,7 +267,7 @@ with check (bucket_id = 'pjb-private-archive' and public.is_admin());
 
 -- Seed leadership positions. Edit/reorder these to match the Band's agreed titles.
 insert into public.leadership_positions (title, sort_order)
-values ('Captain', 1), ('Vice-Captain', 2), ('Secretary', 3), ('Patron', 4), ('Matron', 5)
+values ('Captain', 1), ('Vice-Captain', 2), ('Secretary', 3), ('Assistant Secretary', 4), ('Patron', 5), ('Matron', 6)
 on conflict (title) do nothing;
 
 -- Seed the admin-editable Google Drive archive link. Paste the real Drive URL from the admin dashboard.

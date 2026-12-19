@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useActionState, useEffect, useRef, useState } from "react";
 import {
   Bell, CalendarDays, Image as ImageIcon, Inbox, LayoutDashboard,
@@ -125,10 +126,19 @@ function EntityForm({
 }) {
   const [state, formAction, pending] = useActionState<ActionState, FormData>(action, {});
   const formRef = useRef<HTMLFormElement>(null);
+  const router = useRouter();
+  const refreshedRef = useRef(false);
 
   useEffect(() => {
-    if (state.success && resetOnSuccess) formRef.current?.reset();
-  }, [state.success, resetOnSuccess]);
+    if (state.success && !refreshedRef.current) {
+      if (resetOnSuccess) formRef.current?.reset();
+      refreshedRef.current = true;
+      router.refresh();
+    }
+    if (!state.success) {
+      refreshedRef.current = false;
+    }
+  }, [state.success, resetOnSuccess, router]);
 
   return (
     <form ref={formRef} action={formAction} className="admin-form">

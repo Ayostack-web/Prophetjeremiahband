@@ -220,7 +220,12 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
           <h2>More than music.<br /><em>A shared purpose.</em></h2>
           <p className="lead-copy">Prophet Jeremiah Band is a community with a story worth preserving and a future worth building.</p>
           <p className="body-copy">This space is where our identity, values, people and milestones come together. As we grow, we remain connected to the people and moments that have shaped our journey.</p>
-          <a className="text-link" href={archiveHref} target={content.archiveDriveUrl ? "_blank" : undefined} rel={content.archiveDriveUrl ? "noopener noreferrer" : undefined}>Explore our archive <ArrowUpRight size={17} /></a>
+          <div className="archive-button-wrap" id="archive">
+            <a className="archive-button" href={archiveHref} target={content.archiveDriveUrl ? "_blank" : undefined} rel={content.archiveDriveUrl ? "noopener noreferrer" : undefined}>
+              Explore our archive
+              <ArrowUpRight size={17} />
+            </a>
+          </div>
           <div className="about-quote"><Quote size={22} /><p>“Oracle of God”</p><span>THE BAND&apos;S IDENTITY</span></div>
         </div>
       </section>
