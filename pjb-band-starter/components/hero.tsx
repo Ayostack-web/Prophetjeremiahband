@@ -71,7 +71,7 @@ export function Hero() {
               visible: { opacity: 1, y: 0, transition: { duration: 0.65 } },
             }}
           >
-            A legacy of praise.<br /><em>A calling that speaks.</em>
+            Faith in every note.<br /><em>A legacy in every generation.</em>
           </motion.h1>
           <motion.p
             className="hero-description"
@@ -80,7 +80,7 @@ export function Hero() {
               visible: { opacity: 1, y: 0, transition: { duration: 0.65 } },
             }}
           >
-            Prophet Jeremiah Band is a ministry united by purpose, heritage and the enduring sound of praise. Discover the people and moments behind our journey.
+            Prophet Jeremiah Band is a ministry united by faith, music and purpose. Meet the people, revisit the moments and follow the journey with us.
           </motion.p>
           <motion.div
             className="hero-actions"

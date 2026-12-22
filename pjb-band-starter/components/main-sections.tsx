@@ -1,10 +1,11 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   ArrowRight,
   ArrowUpRight,
   AudioLines,
+  ChevronLeft,
   ChevronRight,
   Clock3,
   Facebook,
@@ -102,41 +103,58 @@ function announcementDate(iso: string | null): { day: string; month: string } {
   };
 }
 
-function UpdatesSection({ announcements }: { announcements: Announcement[] }) {
+function UpdatesSection({ announcements, events }: { announcements: Announcement[]; events: EventItem[] }) {
   const hasUpdates = announcements.length > 0;
+  const hasEvents = events.length > 0;
   const featured = announcements[0];
   const rest = announcements.slice(1, 4);
 
-  if (!hasUpdates) return null;
+  if (!hasUpdates && !hasEvents) return null;
 
   return (
-    <section className="updates-section section-soft">
+    <section className="activity-section section-soft" id="events">
       <div className="page-container">
         <div className="section-heading-row">
-          <SectionTitle eyebrow="STAY CONNECTED" title="The latest from us" text="Announcements, updates and moments you should know about." />
-          <a className="text-link heading-link" href="#contact">All updates <ArrowUpRight size={16} /></a>
+          <SectionTitle eyebrow="MARK YOUR CALENDAR" title="What&apos;s happening with the Band" text="Upcoming programmes and the latest news from our shared journey." />
+          <a className="button button-outline" href="#contact">View event details <ArrowUpRight size={16} /></a>
         </div>
-        <div className="updates-grid">
-          <MotionReveal className="update-feature-wrap">
-            <article className="update-feature premium-border">
-              <div className="update-feature-image" style={{ backgroundImage: `url("${featured.image_url ?? photos.eventOne}")` }}><span className="image-tag">FEATURED UPDATE</span></div>
-              <div className="update-feature-copy">
+        <div className="activity-layout">
+          <div className="activity-events">
+            <div className="activity-subhead"><span>UPCOMING PROGRAMMES</span><small>Gather. Celebrate. Grow.</small></div>
+            {hasEvents ? (
+              <MotionReveal>
+                <div className="events-carousel-wrap">
+                  <Carousel>
+                    <CarouselContent>
+                      {events.map((event) => (
+                        <CarouselItem key={event.id}><EventCard event={event} /></CarouselItem>
+                      ))}
+                    </CarouselContent>
+                    <div className="carousel-controls">
+                      <CarouselPrevious />
+                      <CarouselDots />
+                      <CarouselNext />
+                    </div>
+                  </Carousel>
+                </div>
+              </MotionReveal>
+            ) : <div className="activity-empty">New programmes will appear here soon.</div>}
+            <p className="demo-note"><span /> Sample dates and event titles are placeholders until confirmed programmes are added from the admin dashboard.</p>
+          </div>
+          {hasUpdates && (
+            <MotionReveal className="activity-updates" delay={0.08}>
+              <div className="activity-subhead"><span>LATEST UPDATES</span><a href="#contact">All updates <ArrowUpRight size={14} /></a></div>
+              <article className="activity-featured-update">
                 <span className="meta-line">BAND ANNOUNCEMENT <i /> {announcementDate(featured.published_at).day} {announcementDate(featured.published_at).month}</span>
                 <h3>{featured.title}</h3>
                 <p>{featured.excerpt || featured.body.slice(0, 160)}</p>
                 <a href="#contact" className="text-link">Stay informed <ArrowUpRight size={16} /></a>
-              </div>
-            </article>
-          </MotionReveal>
-          <MotionReveal className="update-list" delay={0.08}>
-            {rest.length > 0 ? rest.map((a) => (
-              <article className="update-list-item" key={a.id}>
-                <span className="update-date"><strong>{announcementDate(a.published_at).day}</strong><small>{announcementDate(a.published_at).month}</small></span>
-                <div><span className="meta-line">UPDATE</span><h3>{a.title}</h3><p>{a.excerpt || a.body.slice(0, 120)}</p></div>
-                <ArrowUpRight size={17} />
               </article>
-            )) : null}
-          </MotionReveal>
+              {rest.length > 0 && <div className="activity-update-list">{rest.map((a) => (
+                <article className="activity-update-item" key={a.id}><span>{announcementDate(a.published_at).day}<small>{announcementDate(a.published_at).month}</small></span><h4>{a.title}</h4><ArrowUpRight size={15} /></article>
+              ))}</div>}
+            </MotionReveal>
+          )}
         </div>
       </div>
     </section>
@@ -166,13 +184,14 @@ function ContactForm() {
   }
   return (
     <form className="contact-form" action={action}>
+      <div className="contact-form-intro"><span>START A CONVERSATION</span><p>Tell us what is on your mind and we&apos;ll get back to you as soon as we can.</p></div>
       <div className="contact-form-row">
-        <label>Your name<input type="text" name="sender_name" placeholder="Full name" required /></label>
-        <label>Email address<input type="email" name="sender_email" placeholder="you@example.com" required /></label>
+        <label htmlFor="contact-name">Your name<input id="contact-name" type="text" name="sender_name" placeholder="Full name" autoComplete="name" required /></label>
+        <label htmlFor="contact-email">Email address<input id="contact-email" type="email" name="sender_email" placeholder="you@example.com" autoComplete="email" required /></label>
       </div>
-      <label>Subject<input type="text" name="subject" placeholder="What is this about?" /></label>
+      <label htmlFor="contact-subject">Subject<input id="contact-subject" type="text" name="subject" placeholder="What is this about?" /></label>
       <label>Message<textarea name="message" placeholder="Write your message…" rows={4} required /></label>
-      {state.error && <p className="contact-form-error">{state.error}</p>}
+      {state.error && <p className="contact-form-error" role="alert">{state.error}</p>}
       <button type="submit" className="button button-primary" disabled={pending}>{pending ? "Sending…" : "Send message"} <ArrowUpRight size={16} /></button>
     </form>
   );
@@ -192,10 +211,20 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
     [content.gallery, galleryFilter],
   );
 
+  const featuredGallery = content.gallery.slice(0, 5);
+  const selectedGalleryIndex = selectedGalleryItem ? content.gallery.findIndex((item) => item.id === selectedGalleryItem.id) : -1;
+  const moveGallery = useCallback((direction: number) => {
+    if (selectedGalleryIndex < 0 || content.gallery.length < 2) return;
+    const nextIndex = (selectedGalleryIndex + direction + content.gallery.length) % content.gallery.length;
+    setSelectedGalleryItem(content.gallery[nextIndex]);
+  }, [content.gallery, selectedGalleryIndex]);
+
   useEffect(() => {
     if (!selectedGalleryItem) return;
     const handleKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") setSelectedGalleryItem(null);
+      if (event.key === "ArrowLeft") moveGallery(-1);
+      if (event.key === "ArrowRight") moveGallery(1);
     };
     document.addEventListener("keydown", handleKeyDown);
     document.body.style.overflow = "hidden";
@@ -203,7 +232,7 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
       document.removeEventListener("keydown", handleKeyDown);
       document.body.style.overflow = "";
     };
-  }, [selectedGalleryItem]);
+  }, [moveGallery, selectedGalleryItem]);
 
   const archiveHref = content.archiveDriveUrl || "#contact";
 
@@ -239,31 +268,7 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
         </div>
       </section>
 
-      <UpdatesSection announcements={content.announcements} />
-
-      <section className="section events-section page-container" id="events">
-        <div className="section-heading-row">
-          <SectionTitle eyebrow="MARK YOUR CALENDAR" title="Gather. Celebrate. Grow." text="Keep up with upcoming programmes and important Band dates." />
-          <a className="button button-outline" href="#contact">View event details <ArrowUpRight size={16} /></a>
-        </div>
-        <MotionReveal>
-          <div className="events-carousel-wrap">
-            <Carousel>
-              <CarouselContent>
-                {content.events.map((event) => (
-                  <CarouselItem key={event.id}><EventCard event={event} /></CarouselItem>
-                ))}
-              </CarouselContent>
-              <div className="carousel-controls">
-                <CarouselPrevious />
-                <CarouselDots />
-                <CarouselNext />
-              </div>
-            </Carousel>
-          </div>
-        </MotionReveal>
-        <p className="demo-note"><span /> Sample dates and event titles are placeholders until confirmed programmes are added from the admin dashboard.</p>
-      </section>
+      <UpdatesSection announcements={content.announcements} events={content.events} />
 
       <section className="leadership-section section-dark" id="leadership">
         <div className="page-container">
@@ -326,22 +331,72 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
 
       <section className="section gallery-section page-container" id="gallery">
         <div className="section-heading-row">
-          <SectionTitle eyebrow="A LIFE IN MOMENTS" title="The gallery" text="A visual collection of the people, places and experiences that shape our story." />
+          <SectionTitle eyebrow="A LIFE IN MOMENTS" title="Moments from the journey" text="A visual record of the people, places and experiences that shape our story." />
           <a className="text-link heading-link" href="#contact">View all photographs <ArrowUpRight size={16} /></a>
         </div>
-        <div className="gallery-filters" role="group" aria-label="Filter gallery images">
-          {galleryCategories.map((filter) => <button key={filter} className={galleryFilter === filter ? "filter-active" : ""} onClick={() => setGalleryFilter(filter)}>{filter}</button>)}
+        <div className="gallery-toolbar">
+          <div className="gallery-filters" role="group" aria-label="Filter gallery images">
+            {galleryCategories.map((filter) => (
+              <button
+                key={filter}
+                type="button"
+                className={galleryFilter === filter ? "filter-active" : ""}
+                aria-pressed={galleryFilter === filter}
+                onClick={() => setGalleryFilter(filter)}
+              >
+                {filter}
+              </button>
+            ))}
+          </div>
+          <span className="gallery-count" aria-live="polite">
+            {filteredGallery.length} {filteredGallery.length === 1 ? "moment" : "moments"}
+          </span>
         </div>
-        <MotionReveal className="gallery-grid" delay={0.05}>
-          {filteredGallery.map((item, index) => (
-            <div key={item.id} className={index === 0 ? "gallery-tall" : index === 3 ? "gallery-wide" : ""}>
-              <GalleryCard item={item} onOpen={setSelectedGalleryItem} />
+        {featuredGallery.length > 0 && (
+          <div className="gallery-featured">
+            <div className="gallery-featured-heading">
+              <div><span>CURATED FOR YOU</span><h3>Featured moments</h3></div>
+              <p>Swipe through a few memories from the Band.</p>
             </div>
-          ))}
-        </MotionReveal>
+            <Carousel opts={{ align: "start" }}>
+              <CarouselContent>
+                {featuredGallery.map((item) => (
+                  <CarouselItem key={`featured-${item.id}`}>
+                    <GalleryCard item={item} onOpen={setSelectedGalleryItem} />
+                  </CarouselItem>
+                ))}
+              </CarouselContent>
+              <div className="carousel-controls">
+                <CarouselPrevious />
+                <CarouselDots />
+                <CarouselNext />
+              </div>
+            </Carousel>
+          </div>
+        )}
+        {filteredGallery.length > 0 ? (
+          <MotionReveal className="gallery-grid" delay={0.05}>
+            {filteredGallery.map((item, index) => (
+              <div key={item.id} className={index === 0 ? "gallery-tall" : index === 3 ? "gallery-wide" : ""}>
+                <GalleryCard item={item} onOpen={setSelectedGalleryItem} />
+              </div>
+            ))}
+          </MotionReveal>
+        ) : (
+          <div className="gallery-empty-state">
+            <span>No photographs in this collection yet.</span>
+            <a className="text-link" href="#contact">Share a moment with the Band <ArrowUpRight size={16} /></a>
+          </div>
+        )}
         {selectedGalleryItem && (
           <div className="gallery-lightbox" role="dialog" aria-modal="true" aria-label={selectedGalleryItem.caption || selectedGalleryItem.alt_text} onClick={() => setSelectedGalleryItem(null)}>
             <button type="button" className="gallery-lightbox-close" aria-label="Close gallery" onClick={() => setSelectedGalleryItem(null)}><X size={22} /></button>
+            {content.gallery.length > 1 && (
+              <>
+                <button type="button" className="gallery-lightbox-nav gallery-lightbox-prev" aria-label="Previous photograph" onClick={(event) => { event.stopPropagation(); moveGallery(-1); }}><ChevronLeft size={24} /></button>
+                <button type="button" className="gallery-lightbox-nav gallery-lightbox-next" aria-label="Next photograph" onClick={(event) => { event.stopPropagation(); moveGallery(1); }}><ChevronRight size={24} /></button>
+              </>
+            )}
             <div className="gallery-lightbox-content" onClick={(event) => event.stopPropagation()}>
               <Photo src={selectedGalleryItem.image_url} className="gallery-lightbox-photo" label={selectedGalleryItem.alt_text || selectedGalleryItem.caption} />
               <div><span>{selectedGalleryItem.category}</span><h3>{selectedGalleryItem.caption || selectedGalleryItem.alt_text}</h3></div>
