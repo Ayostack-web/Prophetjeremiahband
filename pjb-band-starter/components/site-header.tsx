@@ -8,8 +8,9 @@ import type { Announcement } from "@/lib/types";
 const navItems = [
   ["About", "/#about"],
   ["Events", "/events"],
+  ["Members", "/#members"],
+  ["Leadership", "/#leadership"],
   ["Gallery", "/gallery"],
-  ["E-Library", "/#library"],
 ];
 
 export function SiteHeader({ announcements = [] }: { announcements?: Announcement[] }) {
@@ -30,7 +31,7 @@ export function SiteHeader({ announcements = [] }: { announcements?: Announcemen
         </a>
         <nav className={`desktop-nav ${menuOpen ? "nav-open" : ""}`} aria-label="Main navigation">
           {navItems.map(([label, href]) => <a key={label} href={href} onClick={() => setMenuOpen(false)}>{label}</a>)}
-          <a href="/#contact" className="nav-contact" onClick={() => setMenuOpen(false)}>Get in touch <ArrowUpRight size={15} /></a>
+          <a href="/#contact" className="nav-contact" onClick={() => setMenuOpen(false)}>Contact <ArrowUpRight size={15} /></a>
         </nav>
         <button className="mobile-menu-button" onClick={() => setMenuOpen((open) => !open)} aria-label={menuOpen ? "Close menu" : "Open menu"}>
           {menuOpen ? <X /> : <Menu />}

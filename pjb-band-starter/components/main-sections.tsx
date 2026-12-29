@@ -116,7 +116,7 @@ function UpdatesSection({ announcements, events }: { announcements: Announcement
       <div className="page-container">
         <div className="section-heading-row">
           <SectionTitle eyebrow="MARK YOUR CALENDAR" title="What&apos;s happening with the Band" text="Upcoming programmes and the latest news from our shared journey." />
-          <a className="button button-outline" href="/events">All events <ArrowUpRight size={16} /></a>
+          <a className="button button-primary" href="/events">All events <ArrowUpRight size={16} /></a>
         </div>
         <div className="activity-layout">
           <div className="activity-events">
