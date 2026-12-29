@@ -1152,29 +1152,35 @@ textarea:focus-visible {
 }
 .member-card {
   position: relative;
-  display: grid;
-  grid-template-columns: 64px 1fr;
-  gap: 15px;
-  align-items: center;
-  padding: 16px;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
   background: var(--card-white);
   border: 1px solid rgba(203,211,231,.72);
-  border-radius: var(--radius-card);
-  box-shadow: inset 0 1px 0 rgba(255,255,255,.8), var(--card-shadow);
+  border-radius: 12px;
+  box-shadow: 0 10px 28px -20px rgba(9,15,114,.4), 0 2px 7px rgba(9,15,114,.04);
   transition: transform .28s var(--ease-premium), box-shadow .28s var(--ease-premium);
 }
-.member-card:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), var(--card-shadow-hover); }
+.member-card:hover { transform: translateY(-3px); box-shadow: 0 18px 34px -20px rgba(9,15,114,.36), 0 3px 10px rgba(9,15,114,.06); }
 .member-avatar {
-  width: 64px; height: 64px; border-radius: 50%;
-  position: relative; overflow: hidden; display: grid; place-items: center;
+  position: relative;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
   background: linear-gradient(140deg, #2536b5, #172554);
   color: white; font-family: var(--font-display); font-style: italic; font-size: 26px;
 }
-.member-avatar .photo { width: 100%; height: 100%; }
-.member-info > span { font-size: 8px; color: var(--brand-blue); letter-spacing: .13em; text-transform: uppercase; font-weight: 800; }
-.member-info h3 { font-size: 14px; margin: 5px 0 3px; }
-.member-info p { font-size: 10px; color: var(--muted); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
-.member-index { position: absolute; right: 14px; top: 12px; font-family: var(--font-display); font-style: italic; color: #c3cbe0; font-size: 13px; }
+.member-avatar::after { content: ""; position: absolute; inset: 45% 0 0; background: linear-gradient(180deg, transparent, rgba(9,15,114,.14)); pointer-events: none; }
+.member-avatar .photo { width: 100%; height: 100%; object-fit: cover; transition: transform .5s var(--ease-premium); }
+.member-card:hover .member-avatar .photo { transform: scale(1.035); }
+.member-info { padding: 17px 18px 18px; }
+.member-info > span { display: inline-block; font-size: 8px; color: var(--brand-blue); letter-spacing: .15em; text-transform: uppercase; font-weight: 800; }
+.member-info h3, .members-directory-grid .member-info h2 { font-size: 16px; line-height: 1.25; margin: 6px 0 4px; }
+.member-info p { font-size: 11px; color: var(--muted); margin: 0; line-height: 1.55; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.member-index { position: absolute; right: 12px; top: 12px; z-index: 1; min-width: 29px; height: 29px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.42); border-radius: 50%; background: rgba(9,15,114,.58); color: white; font-family: var(--font-display); font-style: italic; font-size: 12px; backdrop-filter: blur(8px); }
 .leader-photo { width: 100%; height: 100%; }
 .members-grid-footer { display: flex; justify-content: center; margin-top: 26px; }
 .members-directory { min-height: 60vh; }
@@ -1252,12 +1258,11 @@ textarea:focus-visible {
   .carousel-track { gap: 14px; }
   .event-description { font-size: 13px; }
   .members-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 34px; }
-  .member-card { grid-template-columns: 1fr; gap: 10px; align-content: start; padding: 13px; }
-  .member-avatar { width: 48px; height: 48px; font-size: 21px; }
+  .member-info { padding: 12px 12px 14px; }
   .member-info h3, .members-directory-grid .member-info h2 { font-size: 12px; padding-right: 10px; overflow-wrap: anywhere; }
   .member-info > span { font-size: 7px; }
   .member-info p { font-size: 9px; }
-  .member-index { right: 10px; top: 9px; font-size: 11px; }
+  .member-index { right: 9px; top: 9px; min-width: 25px; height: 25px; font-size: 10px; }
   .members-directory { padding-top: 60px; padding-bottom: 60px; }
   .members-directory-grid { margin-top: 30px; }
   .members-grid-footer { margin-top: 20px; }
