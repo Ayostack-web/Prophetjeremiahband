@@ -309,7 +309,7 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
         </div>
         {content.members.length > 0 && (
           <div className="page-container members-grid">
-            {content.members.map((member, index) => (
+            {content.members.slice(0, 6).map((member, index) => (
               <article className="member-card" key={member.id}>
                 <div className="member-avatar">
                   {member.photo_url ? <Photo src={member.photo_url} label={member.full_name} /> : <span>{member.full_name.charAt(0)}</span>}
@@ -318,6 +318,11 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
                 <span className="member-index">{String(index + 1).padStart(2, "0")}</span>
               </article>
             ))}
+          </div>
+        )}
+        {content.members.length > 6 && (
+          <div className="page-container members-grid-footer">
+            <a className="button button-cyan" href="/members">View all members <ArrowUpRight size={16} /></a>
           </div>
         )}
       </section>

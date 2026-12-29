@@ -1166,7 +1166,7 @@ textarea:focus-visible {
 .member-card:hover { transform: translateY(-3px); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), var(--card-shadow-hover); }
 .member-avatar {
   width: 64px; height: 64px; border-radius: 50%;
-  overflow: hidden; display: grid; place-items: center;
+  position: relative; overflow: hidden; display: grid; place-items: center;
   background: linear-gradient(140deg, #2536b5, #172554);
   color: white; font-family: var(--font-display); font-style: italic; font-size: 26px;
 }
@@ -1176,6 +1176,14 @@ textarea:focus-visible {
 .member-info p { font-size: 10px; color: var(--muted); margin: 0; line-height: 1.5; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
 .member-index { position: absolute; right: 14px; top: 12px; font-family: var(--font-display); font-style: italic; color: #c3cbe0; font-size: 13px; }
 .leader-photo { width: 100%; height: 100%; }
+.members-grid-footer { display: flex; justify-content: center; margin-top: 26px; }
+.members-directory { min-height: 60vh; }
+.members-back-link { display: inline-flex; align-items: center; gap: 8px; margin-bottom: 35px; color: var(--brand-blue); font-size: 12px; font-weight: 700; }
+.members-directory h1 { margin: 0; font-family: var(--font-display); font-size: clamp(42px, 5vw, 62px); line-height: 1.05; letter-spacing: -.04em; }
+.members-directory-intro { margin: 14px 0 0; color: var(--muted); }
+.members-directory-grid { margin-top: 40px; }
+.members-directory-grid .member-info h2 { font-size: 14px; margin: 5px 0 3px; }
+.members-directory-empty { margin-top: 32px; color: var(--muted); }
 
 /* Gallery grid wrappers (span helpers live on the wrapper now). */
 .gallery-grid > .gallery-tall { grid-row: span 2; }
@@ -1243,7 +1251,16 @@ textarea:focus-visible {
   .carousel-item { flex: 0 0 86%; }
   .carousel-track { gap: 14px; }
   .event-description { font-size: 13px; }
-  .members-grid { grid-template-columns: 1fr; gap: 11px; margin-top: 34px; }
+  .members-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 11px; margin-top: 34px; }
+  .member-card { grid-template-columns: 1fr; gap: 10px; align-content: start; padding: 13px; }
+  .member-avatar { width: 48px; height: 48px; font-size: 21px; }
+  .member-info h3, .members-directory-grid .member-info h2 { font-size: 12px; padding-right: 10px; overflow-wrap: anywhere; }
+  .member-info > span { font-size: 7px; }
+  .member-info p { font-size: 9px; }
+  .member-index { right: 10px; top: 9px; font-size: 11px; }
+  .members-directory { padding-top: 60px; padding-bottom: 60px; }
+  .members-directory-grid { margin-top: 30px; }
+  .members-grid-footer { margin-top: 20px; }
 }
 @media (prefers-reduced-motion: reduce) {
   .border-animated::before { animation: none; }
