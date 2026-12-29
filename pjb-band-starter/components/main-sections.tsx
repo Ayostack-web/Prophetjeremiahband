@@ -116,7 +116,7 @@ function UpdatesSection({ announcements, events }: { announcements: Announcement
       <div className="page-container">
         <div className="section-heading-row">
           <SectionTitle eyebrow="MARK YOUR CALENDAR" title="What&apos;s happening with the Band" text="Upcoming programmes and the latest news from our shared journey." />
-          <a className="button button-outline" href="#contact">View event details <ArrowUpRight size={16} /></a>
+          <a className="button button-outline" href="/events">All events <ArrowUpRight size={16} /></a>
         </div>
         <div className="activity-layout">
           <div className="activity-events">
@@ -337,7 +337,7 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
       <section className="section gallery-section page-container" id="gallery">
         <div className="section-heading-row">
           <SectionTitle eyebrow="A LIFE IN MOMENTS" title="Moments from the journey" text="A visual record of the people, places and experiences that shape our story." />
-          <a className="text-link heading-link" href="#contact">View all photographs <ArrowUpRight size={16} /></a>
+          <a className="text-link heading-link" href="/gallery">View all photographs <ArrowUpRight size={16} /></a>
         </div>
         <div className="gallery-toolbar">
           <div className="gallery-filters" role="group" aria-label="Filter gallery images">
