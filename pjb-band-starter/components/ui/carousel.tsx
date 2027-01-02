@@ -28,11 +28,12 @@ export function Carousel({
 }: {
   children: React.ReactNode;
   className?: string;
-  opts?: { align?: "start" | "center" };
+  opts?: { align?: "start" | "center"; autoplay?: number };
 }) {
   const trackRef = React.useRef<HTMLDivElement>(null);
   const [index, setIndex] = React.useState(0);
   const [count, setCount] = React.useState(0);
+  const [paused, setPaused] = React.useState(false);
 
   const updateCount = React.useCallback(() => {
     const track = trackRef.current;
@@ -63,6 +64,14 @@ export function Carousel({
     track.scrollBy({ left: track.clientWidth * 0.85, behavior: "smooth" });
   }, []);
 
+  React.useEffect(() => {
+    if (!opts?.autoplay || count < 2 || paused) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+
+    const timer = window.setInterval(() => scrollTo((index + 1) % count), opts.autoplay);
+    return () => window.clearInterval(timer);
+  }, [count, index, opts?.autoplay, paused, scrollTo]);
+
   const onScroll = React.useCallback(() => {
     const track = trackRef.current;
     if (!track) return;
@@ -88,7 +97,16 @@ export function Carousel({
 
   return (
     <CarouselContext.Provider value={api}>
-      <div className={cn("carousel", className)} data-align={opts?.align ?? "start"}>
+      <div
+        className={cn("carousel", className)}
+        data-align={opts?.align ?? "start"}
+        onMouseEnter={() => setPaused(true)}
+        onMouseLeave={() => setPaused(false)}
+        onFocusCapture={() => setPaused(true)}
+        onBlurCapture={(event) => {
+          if (!event.currentTarget.contains(event.relatedTarget as Node | null)) setPaused(false);
+        }}
+      >
         <div
           ref={trackRef}
           className="carousel-track"

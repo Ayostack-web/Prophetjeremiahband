@@ -124,7 +124,7 @@ function UpdatesSection({ announcements, events }: { announcements: Announcement
             {hasEvents ? (
               <MotionReveal>
                 <div className="events-carousel-wrap">
-                  <Carousel>
+                  <Carousel opts={{ autoplay: 5000 }}>
                     <CarouselContent>
                       {events.map((event) => (
                         <CarouselItem key={event.id}><EventCard event={event} /></CarouselItem>
@@ -363,7 +363,7 @@ export function MainSections({ content, galleryPage = 1, galleryPagination }: { 
               <div><span>CURATED FOR YOU</span><h3>Featured moments</h3></div>
               <p>Swipe through a few memories from the Band.</p>
             </div>
-            <Carousel opts={{ align: "start" }}>
+            <Carousel opts={{ align: "start", autoplay: 5000 }}>
               <CarouselContent>
                 {featuredGallery.map((item) => (
                   <CarouselItem key={`featured-${item.id}`}>
